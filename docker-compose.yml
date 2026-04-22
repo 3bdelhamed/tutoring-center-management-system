@@ -1,0 +1,25 @@
+# docker-compose.yml
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tcms
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  test-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres          # ← ADD THIS
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: tcms_test
+    ports:
+      - "5433:5432"
+
+volumes:
+  pgdata:

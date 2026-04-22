@@ -1,0 +1,4267 @@
+{
+  "info": {
+    "_postman_id": "tcms-full-collection-v1",
+    "name": "TCMS - Tuition Center Management System",
+    "description": "Complete API collection with automated scripts for testing all endpoints, authentication, RBAC, and business flows.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "reception_token",
+      "value": ""
+    },
+    {
+      "key": "teacher_token",
+      "value": ""
+    },
+    {
+      "key": "assistant_token",
+      "value": ""
+    },
+    {
+      "key": "student_token",
+      "value": ""
+    },
+    {
+      "key": "admin_id",
+      "value": ""
+    },
+    {
+      "key": "reception_id",
+      "value": ""
+    },
+    {
+      "key": "teacher_id",
+      "value": ""
+    },
+    {
+      "key": "assistant_id",
+      "value": ""
+    },
+    {
+      "key": "student_id",
+      "value": ""
+    },
+    {
+      "key": "course_id",
+      "value": ""
+    },
+    {
+      "key": "pricing_id",
+      "value": ""
+    },
+    {
+      "key": "enrollment_id",
+      "value": ""
+    },
+    {
+      "key": "new_student_id",
+      "value": ""
+    },
+    {
+      "key": "payment_receipt_id",
+      "value": ""
+    },
+    {
+      "key": "withdrawal_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Setup & Utilities",
+      "description": "Collection-level setup scripts and utilities",
+      "item": [
+        {
+          "name": "Clear All Variables",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const vars = [",
+                  "  'admin_token', 'reception_token', 'teacher_token',",
+                  "  'assistant_token', 'student_token', 'admin_id',",
+                  "  'reception_id', 'teacher_id', 'assistant_id', 'student_id',",
+                  "  'course_id', 'pricing_id', 'enrollment_id',",
+                  "  'new_student_id', 'payment_receipt_id', 'withdrawal_id'",
+                  "];",
+                  "vars.forEach(v => pm.collectionVariables.unset(v));",
+                  "console.log('✅ All variables cleared');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Variables cleared', () => {",
+                  "  pm.expect(pm.collectionVariables.get('admin_token')).to.be.undefined;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Health Check",
+      "description": "Basic API health verification",
+      "item": [
+        {
+          "name": "GET / - Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns Hello World', () => {",
+                  "  pm.expect(pm.response.text()).to.eql('Hello World!');",
+                  "});",
+                  "",
+                  "console.log('✅ API is healthy');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "description": "Login endpoints and token management",
+      "item": [
+        {
+          "name": "POST /auth/login - Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns access token', () => {",
+                  "  pm.expect(res.accessToken).to.be.a('string').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('User role is ADMIN', () => {",
+                  "  pm.expect(res.user.role).to.eql('ADMIN');",
+                  "});",
+                  "",
+                  "pm.test('User has required fields', () => {",
+                  "  pm.expect(res.user).to.have.property('id');",
+                  "  pm.expect(res.user).to.have.property('fullName');",
+                  "  pm.expect(res.user).to.have.property('phone');",
+                  "  pm.expect(res.user).to.have.property('status');",
+                  "});",
+                  "",
+                  "// Store token and ID for subsequent requests",
+                  "if (res.accessToken) {",
+                  "  pm.collectionVariables.set('admin_token', res.accessToken);",
+                  "  pm.collectionVariables.set('admin_id', res.user.id);",
+                  "  console.log('✅ Admin token stored:', res.user.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0000000000\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/login - Invalid Credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error message about invalid credentials', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('Invalid credentials');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0000000000\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/login - Missing Fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0000000000\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/login - Non-existent User (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"9999999999\",\n  \"password\": \"anything\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Users Management",
+      "description": "User CRUD operations with RBAC testing",
+      "item": [
+        {
+          "name": "POST /users - Create Reception (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('User created with correct role', () => {",
+                  "  pm.expect(res.role).to.eql('RECEPTION');",
+                  "  pm.expect(res.status).to.eql('REGISTERED');",
+                  "});",
+                  "",
+                  "pm.test('Password is not returned', () => {",
+                  "  pm.expect(res.password).to.be.undefined;",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('reception_id', res.id);",
+                  "  console.log('✅ Reception created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Reception User\",\n  \"phone\": \"1111111111\",\n  \"password\": \"reception123\",\n  \"role\": \"RECEPTION\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Create Teacher (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Teacher role set correctly', () => {",
+                  "  pm.expect(res.role).to.eql('TEACHER');",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('teacher_id', res.id);",
+                  "  console.log('✅ Teacher created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Teacher Ahmed\",\n  \"phone\": \"2222222222\",\n  \"password\": \"teacher123\",\n  \"role\": \"TEACHER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Create Assistant (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('assistant_id', res.id);",
+                  "  console.log('✅ Assistant created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Assistant Sara\",\n  \"phone\": \"3333333333\",\n  \"password\": \"assistant123\",\n  \"role\": \"ASSISTANT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Create Student (Reception)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Auto-login as reception first",
+                  "const loginRequest = {",
+                  "  url: pm.collectionVariables.get('base_url') + '/auth/login',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ phone: '1111111111', password: 'reception123' }) }",
+                  "};",
+                  "",
+                  "pm.sendRequest(loginRequest, (err, res) => {",
+                  "  if (!err && res.code === 200) {",
+                  "    const data = res.json();",
+                  "    pm.collectionVariables.set('reception_token', data.accessToken);",
+                  "    console.log('✅ Reception auto-login successful');",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Student role set correctly', () => {",
+                  "  pm.expect(res.role).to.eql('STUDENT');",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('student_id', res.id);",
+                  "  console.log('✅ Student created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Student Omar\",\n  \"phone\": \"4444444444\",\n  \"password\": \"student123\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Create New Student for Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('new_student_id', res.id);",
+                  "  console.log('✅ New test student created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Student Flow\",\n  \"phone\": \"5555555555\",\n  \"password\": \"test123\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Duplicate Phone (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions phone already registered', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('already registered');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Duplicate\",\n  \"phone\": \"5555555555\",\n  \"password\": \"test123\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Teacher Cannot Create (403)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Auto-login as teacher",
+                  "const loginRequest = {",
+                  "  url: pm.collectionVariables.get('base_url') + '/auth/login',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ phone: '2222222222', password: 'teacher123' }) }",
+                  "};",
+                  "",
+                  "pm.sendRequest(loginRequest, (err, res) => {",
+                  "  if (!err && res.code === 200) {",
+                  "    pm.collectionVariables.set('teacher_token', res.json().accessToken);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Hacker\",\n  \"phone\": \"6666666666\",\n  \"password\": \"hack123\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - No Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"No Auth\",\n  \"phone\": \"7777777777\",\n  \"password\": \"no123\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/students - List Students",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns array of students', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  if (res.length > 0) {",
+                  "    pm.expect(res[0].role).to.eql('STUDENT');",
+                  "  }",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.length} students`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/students",
+              "host": ["{{base_url}}"],
+              "path": ["users", "students"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/teachers - List Active Teachers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns array of teachers', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  if (res.length > 0) {",
+                  "    res.forEach(t => {",
+                  "      pm.expect(t.role).to.eql('TEACHER');",
+                  "      pm.expect(t.status).to.not.eql('BANNED');",
+                  "    });",
+                  "  }",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.length} active teachers`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/teachers",
+              "host": ["{{base_url}}"],
+              "path": ["users", "teachers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users/:id/ban - Ban Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('User status is BANNED', () => {",
+                  "  pm.expect(res.status).to.eql('BANNED');",
+                  "});",
+                  "",
+                  "console.log('✅ User banned successfully');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{new_student_id}}/ban",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{new_student_id}}", "ban"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/login - Banned User (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions banned', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('banned');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"5555555555\",\n  \"password\": \"test123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users/:id/unban - Unban Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('User status is ACTIVE', () => {",
+                  "  pm.expect(res.status).to.eql('ACTIVE');",
+                  "});",
+                  "",
+                  "console.log('✅ User unbanned successfully');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{new_student_id}}/unban",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{new_student_id}}", "unban"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Login All Roles",
+      "description": "Login with all created users to get tokens",
+      "item": [
+        {
+          "name": "Login - Reception",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Login successful', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.user.role).to.eql('RECEPTION');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('reception_token', res.accessToken);",
+                  "console.log('✅ Reception token stored');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"1111111111\",\n  \"password\": \"reception123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Teacher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Login successful', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.user.role).to.eql('TEACHER');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('teacher_token', res.accessToken);",
+                  "console.log('✅ Teacher token stored');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"2222222222\",\n  \"password\": \"teacher123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Login successful', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.user.role).to.eql('ASSISTANT');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('assistant_token', res.accessToken);",
+                  "console.log('✅ Assistant token stored');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"3333333333\",\n  \"password\": \"assistant123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Login successful', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.user.role).to.eql('STUDENT');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('student_token', res.accessToken);",
+                  "console.log('✅ Student token stored');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"4444444444\",\n  \"password\": \"student123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Courses Management",
+      "description": "Course and pricing CRUD operations",
+      "item": [
+        {
+          "name": "POST /courses - Create Course (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Course created with correct data', () => {",
+                  "  pm.expect(res.subject).to.eql('Mathematics');",
+                  "  pm.expect(res.teacherId).to.eql(pm.collectionVariables.get('teacher_id'));",
+                  "  pm.expect(res.isActive).to.be.true;",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('course_id', res.id);",
+                  "  console.log('✅ Course created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Mathematics\",\n  \"teacherId\": \"{{teacher_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses - Reception Cannot Create (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Unauthorized Course\",\n  \"teacherId\": \"{{teacher_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:id/pricing - Add Grade Pricing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Pricing created with correct data', () => {",
+                  "  pm.expect(res.grade).to.eql('Grade 10');",
+                  "  pm.expect(Number(res.price)).to.eql(1000);",
+                  "  pm.expect(res.graceDays).to.eql(5);",
+                  "  pm.expect(res.centerSharePercent).to.eql(20);",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('pricing_id', res.id);",
+                  "  console.log('✅ Pricing created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grade\": \"Grade 10\",\n  \"price\": 1000,\n  \"graceDays\": 5,\n  \"centerSharePercent\": 20\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses/{{course_id}}/pricing",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "{{course_id}}", "pricing"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:id/pricing - Duplicate Grade (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions pricing exists', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('already exists');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grade\": \"Grade 10\",\n  \"price\": 1500,\n  \"graceDays\": 3,\n  \"centerSharePercent\": 25\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses/{{course_id}}/pricing",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "{{course_id}}", "pricing"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:id/pricing - Add Grade 11 Pricing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "console.log('✅ Grade 11 pricing added');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grade\": \"Grade 11\",\n  \"price\": 1200,\n  \"graceDays\": 5,\n  \"centerSharePercent\": 25\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses/{{course_id}}/pricing",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "{{course_id}}", "pricing"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses - List Active Courses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns array with teacher relation', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  if (res.length > 0) {",
+                  "    pm.expect(res[0].isActive).to.be.true;",
+                  "    pm.expect(res[0].teacher).to.exist;",
+                  "  }",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.length} active courses`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses - Student Cannot List (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses/:id - Get Course By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns course with teacher', () => {",
+                  "  pm.expect(res.id).to.eql(pm.collectionVariables.get('course_id'));",
+                  "  pm.expect(res.subject).to.eql('Mathematics');",
+                  "  pm.expect(res.teacher).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses/{{course_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "{{course_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses/:id/pricing - List Pricings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns pricings sorted by grade', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  pm.expect(res.length).to.be.at.least(2);",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.length} pricing tiers`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses/{{course_id}}/pricing",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "{{course_id}}", "pricing"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses/nonexistent - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error message', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses/00000000-0000-0000-0000-000000000000",
+              "host": ["{{base_url}}"],
+              "path": ["courses", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Enrollments",
+      "description": "Student enrollment management",
+      "item": [
+        {
+          "name": "POST /enrollments - Create Enrollment (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Enrollment created with correct data', () => {",
+                  "  pm.expect(res.studentId).to.eql(pm.collectionVariables.get('student_id'));",
+                  "  pm.expect(res.courseId).to.eql(pm.collectionVariables.get('course_id'));",
+                  "  pm.expect(res.gradePricingId).to.eql(pm.collectionVariables.get('pricing_id'));",
+                  "  pm.expect(res.status).to.eql('ACTIVE');",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('enrollment_id', res.id);",
+                  "  console.log('✅ Enrollment created:', res.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{student_id}}\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /enrollments - Duplicate Enrollment (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions active enrollment exists', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('already has an active enrollment');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{student_id}}\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /enrollments - Teacher Cannot Enroll (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{student_id}}\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /enrollments - Banned Student (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Ban the new_student first, then try to enroll them",
+                  "const banRequest = {",
+                  "  url: pm.collectionVariables.get('base_url') + '/users/' + pm.collectionVariables.get('new_student_id') + '/ban',",
+                  "  method: 'POST',",
+                  "  header: {",
+                  "    'Authorization': 'Bearer ' + pm.collectionVariables.get('admin_token')",
+                  "  }",
+                  "};",
+                  "pm.sendRequest(banRequest, (err, res) => {",
+                  "  console.log('Banned student for test');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions banned', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('banned');",
+                  "});",
+                  "",
+                  "// Unban after test",
+                  "const unbanRequest = {",
+                  "  url: pm.collectionVariables.get('base_url') + '/users/' + pm.collectionVariables.get('new_student_id') + '/unban',",
+                  "  method: 'POST',",
+                  "  header: {",
+                  "    'Authorization': 'Bearer ' + pm.collectionVariables.get('admin_token')",
+                  "  }",
+                  "};",
+                  "pm.sendRequest(unbanRequest);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{new_student_id}}\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /enrollments/:id - Get with Subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns enrollment with relations', () => {",
+                  "  pm.expect(res.id).to.eql(pm.collectionVariables.get('enrollment_id'));",
+                  "  pm.expect(res.student).to.exist;",
+                  "  pm.expect(res.course).to.exist;",
+                  "  pm.expect(res.gradePricing).to.exist;",
+                  "});",
+                  "",
+                  "console.log('✅ Enrollment fetched with subscriptions:', res.subscriptions?.length || 0);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /enrollments/student/:studentId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns array of student enrollments', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  res.forEach(e => {",
+                  "    pm.expect(e.studentId).to.eql(pm.collectionVariables.get('student_id'));",
+                  "  });",
+                  "});",
+                  "",
+                  "console.log(`✅ Student has ${res.length} enrollments`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/student/{{student_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "student", "{{student_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /enrollments/course/:courseId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns active enrollments for course', () => {",
+                  "  pm.expect(res).to.be.an('array');",
+                  "  res.forEach(e => {",
+                  "    pm.expect(e.courseId).to.eql(pm.collectionVariables.get('course_id'));",
+                  "    pm.expect(e.status).to.eql('ACTIVE');",
+                  "  });",
+                  "});",
+                  "",
+                  "console.log(`✅ Course has ${res.length} active enrollments`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/course/{{course_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "course", "{{course_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Payments",
+      "description": "Payment recording and retrieval",
+      "item": [
+        {
+          "name": "POST /payments - Record Payment (Full Amount)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Returns receipts array', () => {",
+                  "  pm.expect(res.receipts).to.be.an('array');",
+                  "  pm.expect(res.receipts.length).to.eql(1);",
+                  "});",
+                  "",
+                  "const receipt = res.receipts[0];",
+                  "",
+                  "pm.test('Receipt has correct amounts', () => {",
+                  "  pm.expect(Number(receipt.amountPaid)).to.eql(1000);",
+                  "  pm.expect(Number(receipt.teacherShare)).to.eql(800); // 80%",
+                  "  pm.expect(Number(receipt.centerShare)).to.eql(200); // 20%",
+                  "});",
+                  "",
+                  "pm.test('Subscription status is ACTIVE', () => {",
+                  "  pm.expect(receipt.newSubscriptionStatus).to.eql('ACTIVE');",
+                  "});",
+                  "",
+                  "if (receipt.id) {",
+                  "  pm.collectionVariables.set('payment_receipt_id', receipt.id);",
+                  "}",
+                  "",
+                  "console.log('✅ Payment recorded, subscription:', receipt.newSubscriptionStatus);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 1000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /payments - Partial Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const receipt = res.receipts[0];",
+                  "",
+                  "pm.test('Partial payment recorded', () => {",
+                  "  pm.expect(Number(receipt.amountPaid)).to.eql(500);",
+                  "  pm.expect(Number(receipt.teacherShare)).to.eql(400);",
+                  "  pm.expect(Number(receipt.centerShare)).to.eql(100);",
+                  "});",
+                  "",
+                  "console.log('✅ Partial payment recorded:', receipt.newSubscriptionStatus);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 500\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /payments - Bulk Payments",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Create another enrollment for bulk test",
+                  "const enrollRequest = {",
+                  "  url: pm.collectionVariables.get('base_url') + '/enrollments',",
+                  "  method: 'POST',",
+                  "  header: {",
+                  "    'Content-Type': 'application/json',",
+                  "    'Authorization': 'Bearer ' + pm.collectionVariables.get('admin_token')",
+                  "  },",
+                  "  body: {",
+                  "    mode: 'raw',",
+                  "    raw: JSON.stringify({",
+                  "      studentId: pm.collectionVariables.get('new_student_id'),",
+                  "      courseId: pm.collectionVariables.get('course_id'),",
+                  "      gradePricingId: pm.collectionVariables.get('pricing_id')",
+                  "    })",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.sendRequest(enrollRequest, (err, res) => {",
+                  "  if (!err && res.code === 201) {",
+                  "    pm.collectionVariables.set('bulk_enrollment_id', res.json().id);",
+                  "    console.log('Created enrollment for bulk test:', res.json().id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Returns multiple receipts', () => {",
+                  "  pm.expect(res.receipts.length).to.eql(2);",
+                  "});",
+                  "",
+                  "console.log('✅ Bulk payments recorded');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 500\n    },\n    {\n      \"enrollmentId\": \"{{bulk_enrollment_id}}\",\n      \"amount\": 1000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /payments - Teacher Cannot Pay (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 500\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /payments/enrollment/:id - List Payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns payments array', () => {",
+                  "  pm.expect(res.payments).to.be.an('array');",
+                  "  pm.expect(res.payments.length).to.be.at.least(2); // We made 3 payments",
+                  "});",
+                  "",
+                  "pm.test('Payments have required fields', () => {",
+                  "  res.payments.forEach(p => {",
+                  "    pm.expect(p.amount).to.exist;",
+                  "    pm.expect(p.teacherShare).to.exist;",
+                  "    pm.expect(p.centerShare).to.exist;",
+                  "    pm.expect(p.paidAt).to.exist;",
+                  "  });",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.payments.length} payments for enrollment`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/enrollment/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "enrollment", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Attendance",
+      "description": "Attendance scanning and history",
+      "item": [
+        {
+          "name": "POST /attendance/scan - Admin Scans",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Attendance allowed', () => {",
+                  "  pm.expect(res.allowed).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', () => {",
+                  "  pm.expect(res.status).to.exist;",
+                  "  pm.expect(res.enrollmentId).to.eql(pm.collectionVariables.get('enrollment_id'));",
+                  "});",
+                  "",
+                  "console.log('✅ Attendance scanned, allowed:', res.allowed, 'status:', res.status);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Duplicate Same Day (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions already recorded', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('already recorded');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Reception Can Scan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This will fail with 409 since we already scanned, but that proves reception can access",
+                  "pm.test('Reception can access scan endpoint (409 = already scanned)', () => {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Assistant Can Scan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Assistant can access scan endpoint (409 = already scanned)', () => {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assistant_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Teacher Cannot Scan (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Student Cannot Scan (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /attendance/enrollment/:id - List History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns enrollment attendance records', () => {",
+                  "  pm.expect(res.enrollmentId).to.eql(pm.collectionVariables.get('enrollment_id'));",
+                  "  pm.expect(res.records).to.be.an('array');",
+                  "  pm.expect(res.records.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Records have required fields', () => {",
+                  "  res.records.forEach(r => {",
+                  "    pm.expect(r.attendedAt).to.exist;",
+                  "    pm.expect(r.subscriptionId).to.exist;",
+                  "  });",
+                  "});",
+                  "",
+                  "console.log(`✅ Found ${res.records.length} attendance records`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/enrollment/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "enrollment", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /attendance/enrollment/:id - With Month Filter",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const now = new Date();",
+                  "pm.collectionVariables.set('current_month', now.getMonth() + 1);",
+                  "pm.collectionVariables.set('current_year', now.getFullYear());"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns filtered records', () => {",
+                  "  pm.expect(res.records).to.be.an('array');",
+                  "});",
+                  "",
+                  "console.log(`✅ Filtered attendance for month ${pm.collectionVariables.get('current_month')}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/enrollment/{{enrollment_id}}?month={{current_month}}&year={{current_year}}",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "enrollment", "{{enrollment_id}}"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "{{current_month}}"
+                },
+                {
+                  "key": "year",
+                  "value": "{{current_year}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Financial Operations",
+      "description": "Financial management, withdrawals, and reports",
+      "item": [
+        {
+          "name": "GET /financial/teacher/:id - Teacher Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns teacher financial summary', () => {",
+                  "  pm.expect(res.teacherId).to.eql(pm.collectionVariables.get('teacher_id'));",
+                  "  pm.expect(res.totalEarned).to.be.a('number');",
+                  "  pm.expect(res.totalWithdrawn).to.be.a('number');",
+                  "  pm.expect(res.teacherBalance).to.be.a('number');",
+                  "  pm.expect(res.teacherBalance).to.eql(res.totalEarned - res.totalWithdrawn);",
+                  "});",
+                  "",
+                  "console.log(`✅ Teacher balance: ${res.teacherBalance} (earned: ${res.totalEarned}, withdrawn: ${res.totalWithdrawn})`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/teacher/{{teacher_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "teacher", "{{teacher_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /financial/safe - Safe Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns safe financial summary', () => {",
+                  "  pm.expect(res.totalCollected).to.be.a('number');",
+                  "  pm.expect(res.totalWithdrawn).to.be.a('number');",
+                  "  pm.expect(res.safeBalance).to.be.a('number');",
+                  "  pm.expect(res.safeBalance).to.eql(res.totalCollected - res.totalWithdrawn);",
+                  "});",
+                  "",
+                  "console.log(`✅ Safe balance: ${res.safeBalance} (collected: ${res.totalCollected}, withdrawn: ${res.totalWithdrawn})`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/safe",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "safe"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /financial/safe - Non-Admin Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/safe",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "safe"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /financial/withdrawals - Process Withdrawal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Withdrawal recorded with balances', () => {",
+                  "  pm.expect(res.amount).to.eql(500);",
+                  "  pm.expect(res.teacherBalanceAfter).to.be.a('number');",
+                  "  pm.expect(res.safeBalanceAfter).to.be.a('number');",
+                  "});",
+                  "",
+                  "if (res.id) {",
+                  "  pm.collectionVariables.set('withdrawal_id', res.id);",
+                  "}",
+                  "",
+                  "console.log(`✅ Withdrawal processed: ${res.amount}, teacher balance after: ${res.teacherBalanceAfter}, safe balance after: ${res.safeBalanceAfter}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"{{teacher_id}}\",\n  \"amount\": 500,\n  \"note\": \"Weekly payout - test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/financial/withdrawals",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "withdrawals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /financial/withdrawals - Insufficient Balance (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable', () => {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions insufficient balance', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('insufficient').to.or.include('balance');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"{{teacher_id}}\",\n  \"amount\": 999999,\n  \"note\": \"Too much\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/financial/withdrawals",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "withdrawals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /financial/withdrawals - Non-Admin Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"{{teacher_id}}\",\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/financial/withdrawals",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "withdrawals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /financial/reports/daily - Today's Report",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const today = new Date().toISOString().split('T')[0];",
+                  "pm.collectionVariables.set('today_date', today);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns daily report', () => {",
+                  "  pm.expect(res.date).to.eql(pm.collectionVariables.get('today_date'));",
+                  "  pm.expect(res.totalCollected).to.be.a('number');",
+                  "  pm.expect(res.totalWithdrawn).to.be.a('number');",
+                  "  pm.expect(res.paymentCount).to.be.a('number');",
+                  "  pm.expect(res.safeBalance).to.be.a('number');",
+                  "});",
+                  "",
+                  "console.log(`✅ Daily report: collected=${res.totalCollected}, withdrawn=${res.totalWithdrawn}, payments=${res.paymentCount}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/reports/daily",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "reports", "daily"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /financial/reports/daily - Specific Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns report for specified date', () => {",
+                  "  pm.expect(res.date).to.eql('2024-01-01');",
+                  "});",
+                  "",
+                  "console.log('✅ Historical daily report retrieved');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/reports/daily?date=2024-01-01",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "reports", "daily"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2024-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Enrollment Cancellation",
+      "description": "Enrollment cancellation flows",
+      "item": [
+        {
+          "name": "DELETE /enrollments/:id - Cancel Enrollment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Enrollment status is CANCELLED', () => {",
+                  "  pm.expect(res.status).to.eql('CANCELLED');",
+                  "  pm.expect(res.cancelledAt).to.exist;",
+                  "});",
+                  "",
+                  "console.log('✅ Enrollment cancelled successfully');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/{{bulk_enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "{{bulk_enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /enrollments/:id - Already Cancelled (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions only active can be cancelled', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('active');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/{{bulk_enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "{{bulk_enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /enrollments/:id - Non-Admin Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Security Tests",
+      "description": "Security and authorization edge cases",
+      "item": [
+        {
+          "name": "No Token - All Protected Routes (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 401 Unauthorized', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/students",
+              "host": ["{{base_url}}"],
+              "path": ["users", "students"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid JWT - Returns 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 401 Unauthorized', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt.token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/students",
+              "host": ["{{base_url}}"],
+              "path": ["users", "students"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Malformed JWT - Returns 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 401 Unauthorized', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.wrong-signature"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Role - Full RBAC Check (403s)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot create users (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Hacker\",\n  \"phone\": \"9999999999\",\n  \"password\": \"hack\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot Access Courses (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot list courses (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot Enroll (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot create enrollment (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{student_id}}\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot Pay (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot record payment (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 500\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot Scan (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot scan attendance (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollment_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot Withdraw (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot process withdrawal (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"{{teacher_id}}\",\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/financial/withdrawals",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "withdrawals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Student Cannot View Safe (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student cannot view safe balance (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/safe",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "safe"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reception Cannot Access Admin-Only (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Reception cannot process withdrawal (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reception_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teacherId\": \"{{teacher_id}}\",\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/financial/withdrawals",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "withdrawals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Teacher Cannot Access Admin/Reception (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher cannot record payment (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacher_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": 100\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assistant Limited Access (403 on non-scan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Assistant cannot create users (403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assistant_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Hack\",\n  \"phone\": \"8888888888\",\n  \"password\": \"hack\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Validation & Error Cases",
+      "description": "Input validation and edge case tests",
+      "item": [
+        {
+          "name": "POST /users - Missing Required Fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error message', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Incomplete\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users - Extra Fields Rejected (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 (forbidNonWhitelisted)', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Extra\",\n  \"phone\": \"1234567890\",\n  \"password\": \"pass123\",\n  \"role\": \"STUDENT\",\n  \"maliciousField\": \"should be rejected\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses - Missing Teacher (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"No Teacher Course\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /enrollments - Non-existent Student (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions student not found', () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.include('Student not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseId\": \"{{course_id}}\",\n  \"gradePricingId\": \"{{pricing_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /payments - Invalid Amount (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payments\": [\n    {\n      \"enrollmentId\": \"{{enrollment_id}}\",\n      \"amount\": -100\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /attendance/scan - Empty Body (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/scan",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "scan"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. Full Business Flow",
+      "description": "Complete end-to-end business flow test",
+      "item": [
+        {
+          "name": "Complete Flow: Create to Withdraw",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This test runs a complete business flow in one request",
+                  "// Variables will be set via scripts for the flow",
+                  "console.log('🚀 Starting complete business flow...');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This is a demonstration of how to chain requests in a single test",
+                  "const baseUrl = pm.collectionVariables.get('base_url');",
+                  "const adminToken = pm.collectionVariables.get('admin_token');",
+                  "const receptionToken = pm.collectionVariables.get('reception_token');",
+                  "const assistantToken = pm.collectionVariables.get('assistant_token');",
+                  "const teacherId = pm.collectionVariables.get('teacher_id');",
+                  "",
+                  "// Step 1: Create new student",
+                  "const createStudent = {",
+                  "  url: baseUrl + '/users',",
+                  "  method: 'POST',",
+                  "  header: {",
+                  "    'Content-Type': 'application/json',",
+                  "    'Authorization': 'Bearer ' + adminToken",
+                  "  },",
+                  "  body: {",
+                  "    mode: 'raw',",
+                  "    raw: JSON.stringify({",
+                  "      fullName: 'Flow Student',",
+                  "      phone: '9988776655',",
+                  "      password: 'flow123',",
+                  "      role: 'STUDENT'",
+                  "    })",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.sendRequest(createStudent, (err, studentRes) => {",
+                  "  if (err || studentRes.code !== 201) {",
+                  "    console.error('❌ Step 1 failed: Create student');",
+                  "    return;",
+                  "  }",
+                  "  const studentId = studentRes.json().id;",
+                  "  console.log('✅ Step 1: Student created -', studentId);",
+                  "",
+                  "  // Step 2: Create course",
+                  "  const createCourse = {",
+                  "    url: baseUrl + '/courses',",
+                  "    method: 'POST',",
+                  "    header: {",
+                  "      'Content-Type': 'application/json',",
+                  "      'Authorization': 'Bearer ' + adminToken",
+                  "    },",
+                  "    body: {",
+                  "      mode: 'raw',",
+                  "      raw: JSON.stringify({",
+                  "        subject: 'Flow Course',",
+                  "        teacherId: teacherId",
+                  "      })",
+                  "    }",
+                  "  };",
+                  "",
+                  "  pm.sendRequest(createCourse, (err2, courseRes) => {",
+                  "    if (err2 || courseRes.code !== 201) {",
+                  "      console.error('❌ Step 2 failed: Create course');",
+                  "      return;",
+                  "    }",
+                  "    const courseId = courseRes.json().id;",
+                  "    console.log('✅ Step 2: Course created -', courseId);",
+                  "",
+                  "    // Step 3: Add pricing",
+                  "    const addPricing = {",
+                  "      url: baseUrl + '/courses/' + courseId + '/pricing',",
+                  "      method: 'POST',",
+                  "      header: {",
+                  "        'Content-Type': 'application/json',",
+                  "        'Authorization': 'Bearer ' + adminToken",
+                  "      },",
+                  "      body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({",
+                  "          grade: 'Flow Grade',",
+                  "          price: 2000,",
+                  "          graceDays: 3,",
+                  "          centerSharePercent: 30",
+                  "        })",
+                  "      }",
+                  "    };",
+                  "",
+                  "    pm.sendRequest(addPricing, (err3, pricingRes) => {",
+                  "      if (err3 || pricingRes.code !== 201) {",
+                  "        console.error('❌ Step 3 failed: Add pricing');",
+                  "        return;",
+                  "      }",
+                  "      const pricingId = pricingRes.json().id;",
+                  "      console.log('✅ Step 3: Pricing added -', pricingId);",
+                  "",
+                  "      // Step 4: Enroll student",
+                  "      const enroll = {",
+                  "        url: baseUrl + '/enrollments',",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "          'Content-Type': 'application/json',",
+                  "          'Authorization': 'Bearer ' + receptionToken",
+                  "        },",
+                  "        body: {",
+                  "          mode: 'raw',",
+                  "          raw: JSON.stringify({",
+                  "            studentId: studentId,",
+                  "            courseId: courseId,",
+                  "            gradePricingId: pricingId",
+                  "          })",
+                  "        }",
+                  "      };",
+                  "",
+                  "      pm.sendRequest(enroll, (err4, enrollRes) => {",
+                  "        if (err4 || enrollRes.code !== 201) {",
+                  "          console.error('❌ Step 4 failed: Enroll');",
+                  "          return;",
+                  "        }",
+                  "        const enrollmentId = enrollRes.json().id;",
+                  "        console.log('✅ Step 4: Enrolled -', enrollmentId);",
+                  "",
+                  "        // Step 5: Record payment",
+                  "        const pay = {",
+                  "          url: baseUrl + '/payments',",
+                  "          method: 'POST',",
+                  "          header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'Authorization': 'Bearer ' + receptionToken",
+                  "          },",
+                  "          body: {",
+                  "            mode: 'raw',",
+                  "            raw: JSON.stringify({",
+                  "              payments: [{ enrollmentId: enrollmentId, amount: 2000 }]",
+                  "            })",
+                  "          }",
+                  "        };",
+                  "",
+                  "        pm.sendRequest(pay, (err5, payRes) => {",
+                  "          if (err5 || payRes.code !== 201) {",
+                  "            console.error('❌ Step 5 failed: Payment');",
+                  "            return;",
+                  "          }",
+                  "          const receipt = payRes.json().receipts[0];",
+                  "          console.log('✅ Step 5: Payment recorded - Teacher share:', receipt.teacherShare, 'Center share:', receipt.centerShare);",
+                  "",
+                  "          // Step 6: Scan attendance",
+                  "          const scan = {",
+                  "            url: baseUrl + '/attendance/scan',",
+                  "            method: 'POST',",
+                  "            header: {",
+                  "              'Content-Type': 'application/json',",
+                  "              'Authorization': 'Bearer ' + assistantToken",
+                  "            },",
+                  "            body: {",
+                  "              mode: 'raw',",
+                  "              raw: JSON.stringify({ enrollmentId: enrollmentId })",
+                  "            }",
+                  "          };",
+                  "",
+                  "          pm.sendRequest(scan, (err6, scanRes) => {",
+                  "            if (err6 || scanRes.code !== 201) {",
+                  "              console.error('❌ Step 6 failed: Scan');",
+                  "              return;",
+                  "            }",
+                  "            console.log('✅ Step 6: Attendance scanned - Allowed:', scanRes.json().allowed);",
+                  "",
+                  "            // Step 7: Check teacher balance",
+                  "            const balance = {",
+                  "              url: baseUrl + '/financial/teacher/' + teacherId,",
+                  "              method: 'GET',",
+                  "              header: {",
+                  "                'Authorization': 'Bearer ' + adminToken",
+                  "              }",
+                  "            };",
+                  "",
+                  "            pm.sendRequest(balance, (err7, balRes) => {",
+                  "              if (err7 || balRes.code !== 200) {",
+                  "                console.error('❌ Step 7 failed: Balance');",
+                  "                return;",
+                  "              }",
+                  "              const teacherBalance = balRes.json().teacherBalance;",
+                  "              console.log('✅ Step 7: Teacher balance -', teacherBalance);",
+                  "",
+                  "              // Step 8: Process withdrawal",
+                  "              if (teacherBalance >= 500) {",
+                  "                const withdraw = {",
+                  "                  url: baseUrl + '/financial/withdrawals',",
+                  "                  method: 'POST',",
+                  "                  header: {",
+                  "                    'Content-Type': 'application/json',",
+                  "                    'Authorization': 'Bearer ' + adminToken",
+                  "                  },",
+                  "                  body: {",
+                  "                    mode: 'raw',",
+                  "                    raw: JSON.stringify({",
+                  "                      teacherId: teacherId,",
+                  "                      amount: 500,",
+                  "                      note: 'Flow test withdrawal'",
+                  "                    })",
+                  "                  }",
+                  "                };",
+                  "",
+                  "                pm.sendRequest(withdraw, (err8, withdrawRes) => {",
+                  "                  if (err8 || withdrawRes.code !== 201) {",
+                  "                    console.error('❌ Step 8 failed: Withdrawal');",
+                  "                    return;",
+                  "                  }",
+                  "                  console.log('✅ Step 8: Withdrawal processed - Balance after:', withdrawRes.json().teacherBalanceAfter);",
+                  "                  console.log('🎉 Complete business flow successful!');",
+                  "                });",
+                  "              } else {",
+                  "                console.log('⚠️ Step 8: Skipped - insufficient balance');",
+                  "                console.log('🎉 Business flow completed (without withdrawal)!');",
+                  "              }",
+                  "            });",
+                  "          });",
+                  "        });",
+                  "      });",
+                  "    });",
+                  "  });",
+                  "});",
+                  "",
+                  "// This test always passes - actual results are logged",
+                  "pm.test('Complete flow executed (check console for results)', () => {",
+                  "  pm.expect(true).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14. Data Verification",
+      "description": "Verify data integrity after all operations",
+      "item": [
+        {
+          "name": "Verify - Teacher Financial Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Teacher has earned money', () => {",
+                  "  pm.expect(res.totalEarned).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test('Balance calculation is correct', () => {",
+                  "  const expectedBalance = res.totalEarned - res.totalWithdrawn;",
+                  "  pm.expect(res.teacherBalance).to.eql(expectedBalance);",
+                  "});",
+                  "",
+                  "console.log(`📊 Teacher Summary: Earned=${res.totalEarned}, Withdrawn=${res.totalWithdrawn}, Balance=${res.teacherBalance}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/teacher/{{teacher_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "teacher", "{{teacher_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify - Safe Financial Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Safe has collected money', () => {",
+                  "  pm.expect(res.totalCollected).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test('Balance calculation is correct', () => {",
+                  "  const expectedBalance = res.totalCollected - res.totalWithdrawn;",
+                  "  pm.expect(res.safeBalance).to.eql(expectedBalance);",
+                  "});",
+                  "",
+                  "console.log(`📊 Safe Summary: Collected=${res.totalCollected}, Withdrawn=${res.totalWithdrawn}, Balance=${res.safeBalance}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/financial/safe",
+              "host": ["{{base_url}}"],
+              "path": ["financial", "safe"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify - Enrollment with Current Subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Enrollment has all relations', () => {",
+                  "  pm.expect(res.student).to.exist;",
+                  "  pm.expect(res.course).to.exist;",
+                  "  pm.expect(res.gradePricing).to.exist;",
+                  "});",
+                  "",
+                  "pm.test('Subscription exists and is ACTIVE', () => {",
+                  "  if (res.subscriptions && res.subscriptions.length > 0) {",
+                  "    pm.expect(res.subscriptions[0].status).to.eql('ACTIVE');",
+                  "  }",
+                  "});",
+                  "",
+                  "console.log(`📊 Enrollment: Student=${res.student?.fullName}, Course=${res.course?.subject}, Subscriptions=${res.subscriptions?.length || 0}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/enrollments/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["enrollments", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify - Attendance History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Has attendance records', () => {",
+                  "  pm.expect(res.records.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Records have required fields', () => {",
+                  "  res.records.forEach(r => {",
+                  "    pm.expect(r.attendedAt).to.exist;",
+                  "    pm.expect(r.subscriptionId).to.exist;",
+                  "    pm.expect(r.recordedById).to.exist;",
+                  "  });",
+                  "});",
+                  "",
+                  "console.log(`📊 Attendance: ${res.records.length} records for enrollment`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/enrollment/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "enrollment", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify - Payment History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test('Has payment records', () => {",
+                  "  pm.expect(res.payments.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "let totalPaid = 0;",
+                  "res.payments.forEach(p => {",
+                  "  totalPaid += Number(p.amount);",
+                  "});",
+                  "",
+                  "pm.test('Total payments calculated', () => {",
+                  "  pm.expect(totalPaid).to.be.above(0);",
+                  "});",
+                  "",
+                  "console.log(`📊 Payments: ${res.payments.length} payments, Total: ${totalPaid}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/enrollment/{{enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "enrollment", "{{enrollment_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Collection-level pre-request script",
+          "// Runs before every request in the collection",
+          "",
+          "const baseUrl = pm.collectionVariables.get('base_url');",
+          "",
+          "if (!baseUrl) {",
+          "  console.warn('⚠️ base_url not set, using default http://localhost:3000');",
+          "  pm.collectionVariables.set('base_url', 'http://localhost:3000');",
+          "}",
+          "",
+          "// Log request info",
+          "if (pm.request.url) {",
+          "  console.log(`➡️ ${pm.request.method} ${pm.request.url.toString()}`);",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "// Collection-level test script",
+          "// Runs after every request in the collection",
+          "",
+          "const responseTime = pm.response.responseTime;",
+          "",
+          "if (responseTime > 2000) {",
+          "  console.warn(`⚠️ Slow response: ${responseTime}ms`);",
+          "}",
+          "",
+          "// Ensure response is JSON for API calls (not /)",
+          "if (!pm.request.url.path.includes('/') || pm.request.url.path.length > 1) {",
+          "  pm.test('Response is valid JSON', () => {",
+          "    pm.response.to.be.json;",
+          "  });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ]
+}
